@@ -1,0 +1,49 @@
+services:
+  preparador:
+    build: .
+    volumes:
+      - .:/app
+    command: bash -c "./split_logs.sh"
+
+  mapper1:
+    build: .
+    volumes:
+      - .:/app
+    depends_on:
+      - preparador
+    command: bash -c "python mapper.py splits/part_00.txt > splits/part_00.out"
+
+  mapper2:
+    build: .
+    volumes:
+      - .:/app
+    depends_on:
+      - preparador
+    command: bash -c "python mapper.py splits/part_01.txt > splits/part_01.out"
+
+  mapper3:
+    build: .
+    volumes:
+      - .:/app
+    depends_on:
+      - preparador
+    command: bash -c "python mapper.py splits/part_02.txt > splits/part_02.out"
+
+  mapper4:
+    build: .
+    volumes:
+      - .:/app
+    depends_on:
+      - preparador
+    command: bash -c "python mapper.py splits/part_03.txt > splits/part_03.out"
+
+  reducer:
+    build: .
+    volumes:
+      - .:/app
+    depends_on:
+      - mapper1
+      - mapper2
+      - mapper3
+      - mapper4
+    command: python reducer.py
